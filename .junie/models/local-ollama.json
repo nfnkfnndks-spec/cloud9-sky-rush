@@ -1,0 +1,13 @@
+{
+  "id": "local-ollama",
+  "baseUrl": "http://127.0.0.1:11434/v1/chat/completions",
+  "apiType": "OpenAICompletion",
+  "apiKey": "ollama",
+  "temperature": 0.2,
+  "primaryModel": {
+    "id": "qwen3:1.7b"
+  },
+  "fasterModel": {
+    "id": "qwen3:1.7b"
+  }
+}
