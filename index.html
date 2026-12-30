@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Cloud9 Sky Rush — 60-Second Esports Booth Arena</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Full-viewport 60FPS Arena Canvas -->
+    <canvas id="arena-canvas" aria-label="Cloud9 Sky Rush Arena"></canvas>
+
+    <!-- Broadcast HUD Bar (Visible during gameplay & demo) -->
+    <header id="hud" class="hud hidden" aria-live="polite">
+      <div class="hud-group hud-left">
+        <div class="hud-card hud-score-card">
+          <span class="hud-label">SCORE</span>
+          <span id="hud-score" class="hud-value mono">0</span>
+        </div>
+        <div class="hud-card hud-combo-card">
+          <div class="hud-combo-top">
+            <span class="hud-label">COMBO</span>
+            <span id="hud-mult" class="hud-mult mono">x1</span>
+          </div>
+          <div class="meter-track">
+            <div id="hud-combo-bar" class="meter-fill combo-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-group hud-center">
+        <div class="hud-timer-pill" id="hud-timer-pill">
+          <span id="hud-phase-badge" class="phase-pill">PHASE 1 · WARMUP</span>
+          <span id="hud-timer" class="hud-timer mono">60.0s</span>
+        </div>
+      </div>
+
+      <div class="hud-group hud-right">
+        <button id="btn-overdrive" class="hud-overdrive-btn" type="button" title="Trigger Overdrive Dash (Space / Right-Click)">
+          <div class="hud-od-top">
+            <span class="hud-label">OVERDRIVE</span>
+            <span id="hud-od-pct" class="mono">35%</span>
+          </div>
+          <div class="meter-track">
+            <div id="hud-od-bar" class="meter-fill od-fill" style="width: 35%"></div>
+          </div>
+        </button>
+
+        <div id="hud-shield-chip" class="hud-chip shield-off" title="Aegis Shield">
+          <span class="chip-dot"></span>
+          <span>AEGIS</span>
+        </div>
+
+        <button id="btn-mute-hud" class="hud-icon-btn" type="button" title="Toggle Audio">🔊</button>
+        <button id="btn-exit-match" class="hud-icon-btn" type="button" title="Return to Lobby">✕</button>
+      </div>
+    </header>
+
+    <!-- Phase Shift Toast -->
+    <div id="phase-toast" class="phase-toast hidden" aria-live="assertive">
+      <div id="phase-toast-kicker" class="toast-kicker">PHASE 2</div>
+      <div id="phase-toast-title" class="toast-title">SKY SURGE</div>
+      <div id="phase-toast-sub" class="toast-sub">Faster chains + Aegis Shields</div>
+    </div>
+
+    <!-- Booth Live Attract Banner -->
+    <div id="attract-banner" class="attract-banner hidden">
+      <div class="attract-badge">LIVE BOOTH ATTRACT MODE · AI PILOT ACTIVE</div>
+      <button id="btn-attract-play" class="btn-primary btn-pulse" type="button">
+        PLAY 60s NOW — TAP OR PRESS ANY KEY
+      </button>
+    </div>
+
+    <!-- Title & Booth Lobby Overlay -->
+    <section id="title-overlay" class="overlay">
+      <div class="lobby-card">
+        <div class="lobby-header">
+          <div class="brand-lockup">
+            <svg class="brand-emblem" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true">
+              <defs>
+                <linearGradient id="skyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#5CE1FF"/>
+                  <stop offset="100%" stop-color="#00AEEF"/>
+                </linearGradient>
+              </defs>
+              <circle cx="32" cy="32" r="28" fill="none" stroke="url(#skyGrad)" stroke-width="2.5" stroke-dasharray="10 5" opacity="0.8"/>
+              <circle cx="23" cy="35" r="10" fill="none" stroke="#00AEEF" stroke-width="3.2"/>
+              <circle cx="41" cy="35" r="10" fill="none" stroke="#00AEEF" stroke-width="3.2"/>
+              <circle cx="32" cy="24" r="11" fill="none" stroke="#5CE1FF" stroke-width="3.4"/>
+              <polygon points="32,18 39,35 32,31 25,35" fill="#FFFFFF"/>
+            </svg>
+            <div>
+              <div class="kicker">SKY'S THE LIMIT · 60-SECOND ESPORTS BOOTH ARENA</div>
+              <h1 class="hero-title">CLOUD9 <span class="accent">SKY RUSH</span></h1>
+            </div>
+          </div>
+
+          <div class="lobby-top-controls">
+            <label class="booth-toggle" title="Auto-play live big-screen AI attract demo after 15s idle">
+              <input id="toggle-booth-mode" type="checkbox" checked>
+              <span class="toggle-slider"></span>
+              <span class="toggle-label">BOOTH MODE</span>
+            </label>
+            <button id="btn-mute-lobby" class="btn-ghost btn-sm" type="button">🔊 SOUND ON</button>
+          </div>
+        </div>
+
+        <div class="lobby-grid">
+          <!-- Left Launch Column -->
+          <div class="lobby-panel launch-panel">
+            <div class="field-group">
+              <label for="player-handle" class="field-label">PILOT HANDLE (LEADERBOARD TAG)</label>
+              <input id="player-handle" class="handle-input mono" type="text" maxlength="14" value="SKY-PILOT" placeholder="ENTER TAG..." autocomplete="off" spellcheck="false">
+            </div>
+
+            <div class="cta-row">
+              <button id="btn-play" class="btn-primary btn-xl" type="button">
+                ▶ PLAY 60s ARENA
+              </button>
+              <button id="btn-watch-demo" class="btn-secondary" type="button">
+                LIVE DEMO
+              </button>
+            </div>
+
+            <div class="briefing-grid">
+              <div class="brief-item">
+                <div class="brief-title">CONTROLS</div>
+                <p><strong>Mouse / Touch</strong> or <strong>WASD / Arrows</strong> to pilot the Sky Core.</p>
+              </div>
+              <div class="brief-item">
+                <div class="brief-title">OVERDRIVE DASH</div>
+                <p>Press <strong>Space / Right-Click</strong> at 100% for 2.4s invulnerability, magnet pull &amp; hazard vaporize bonuses.</p>
+              </div>
+              <div class="brief-item">
+                <div class="brief-title">3 ESCALATING PHASES</div>
+                <p><strong>0–20s</strong> Warmup → <strong>20–40s</strong> Sky Surge + Shields → <strong>40–60s</strong> Limit Break <strong>2X Points</strong>.</p>
+              </div>
+              <div class="brief-item">
+                <div class="brief-title">AI TELEMETRY COACH</div>
+                <p>Instant esports archetype badge, 3 real-data coaching tips &amp; downloadable PNG Recap Card.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Booth Leaderboard Column -->
+          <div class="lobby-panel board-panel">
+            <div class="board-header">
+              <div>
+                <div class="panel-title">BOOTH TOP-10 LEADERBOARD</div>
+                <div class="panel-sub">Saved locally · instant expo kiosk ready</div>
+              </div>
+              <button id="btn-reset-booth" class="btn-danger-ghost btn-xs" type="button">RESET BOOTH</button>
+            </div>
+            <div id="leaderboard-list" class="leaderboard-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Post-Match AI Telemetry Coach Overlay -->
+    <section id="results-overlay" class="overlay hidden">
+      <div class="results-card">
+        <div class="results-header">
+          <div>
+            <div class="kicker">60-SECOND MATCH COMPLETE · AI TELEMETRY COACH</div>
+            <div class="results-score-row">
+              <span id="res-handle" class="res-handle">SKY-PILOT</span>
+              <span id="res-score" class="res-score mono">0</span>
+              <span id="res-placement" class="res-placement-pill">#1 BOOTH</span>
+            </div>
+          </div>
+          <div id="res-rank-box" class="rank-badge-box">
+            <span id="res-rank" class="rank-letter">S</span>
+            <span class="rank-caption mono">RANK</span>
+          </div>
+        </div>
+
+        <div id="res-archetype-banner" class="archetype-banner">
+          <div class="archetype-left">
+            <span id="res-archetype-badge" class="arch-chip mono">APEX</span>
+            <div>
+              <div id="res-archetype-title" class="arch-title">Unstoppable Limit-Breaker</div>
+              <div id="res-archetype-tag" class="arch-tag">Thrives under Phase 3 pressure with relentless combo mastery.</div>
+            </div>
+          </div>
+          <div class="phase-split mono" id="res-phase-split">P1: 0 · P2: 0 · P3: 0</div>
+        </div>
+
+        <div class="results-grid">
+          <div class="results-panel">
+            <div class="panel-title">TELEMETRY RADAR METRICS</div>
+            <div id="res-metrics-bars" class="metrics-bars"></div>
+            <div id="res-mini-stats" class="mini-stats-grid mono"></div>
+          </div>
+
+          <div class="results-panel">
+            <div class="panel-title">CONCRETE AI COACHING TIPS</div>
+            <ul id="res-tips-list" class="tips-list"></ul>
+            <div class="sparkline-wrap">
+              <div class="spark-label mono">60s SCORE CURVE (0–20s / 20–40s / 40–60s 2X)</div>
+              <canvas id="res-sparkline" width="460" height="86"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="results-actions">
+          <button id="btn-play-again" class="btn-primary" type="button">▶ PLAY AGAIN (60s)</button>
+          <button id="btn-download-card" class="btn-secondary" type="button">⬇ DOWNLOAD RECAP CARD (.PNG)</button>
+          <button id="btn-back-lobby" class="btn-ghost" type="button">LEADERBOARD</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="./engine.js"></script>
+  <script src="./ai_coach.js"></script>
+  <script src="./audio.js"></script>
+  <script src="./game.js"></script>
+</body>
+</html>
